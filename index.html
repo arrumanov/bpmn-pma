@@ -63,7 +63,7 @@
   .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
   .seg button { border:0; background:#fff; padding:3px 10px; cursor:pointer; font:inherit; }
   .seg button.active { background:var(--blue); color:#fff; }
-  .screen { background:#f3f4f6; height:430px; position:relative; overflow:hidden; border-radius:0 0 8px 8px; display:flex; flex-direction:column; }
+  .screen { background:#f3f4f6; height:620px; position:relative; overflow:hidden; border-radius:0 0 8px 8px; display:flex; flex-direction:column; }
   .screen .page { flex:1; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:13px; }
   .screen .login { background:#fff; border-radius:12px; padding:18px 22px; width:230px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .screen .login b { display:block; font-size:16px; color:#111; margin-bottom:10px; }
@@ -74,7 +74,7 @@
   .screen .foot a { color:var(--blue); font-weight:600; font-size:13px; text-decoration:none; cursor:pointer; }
   .screen .foot .empty { color:#aaa; font-size:12px; }
   .overlay { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
-  .dlg { width:380px; max-height:400px; overflow:auto; background:#fff; border-radius:14px; }
+  .dlg { width:380px; max-height:520px; overflow:auto; background:#fff; border-radius:14px; }
   .dlg .img { background:#f3f4f6; height:96px; display:flex; align-items:center; justify-content:center; font-size:44px; border-radius:14px 14px 0 0; }
   .dlg .body { padding:14px 22px 6px; }
   .dlg h3 { margin:0 0 12px; font-size:16px; }
@@ -86,23 +86,25 @@
   .dlg .act { display:flex; justify-content:flex-end; padding:6px 22px 16px; }
   .dlg .act button { border:1px solid var(--blue); color:var(--blue); background:#fff; border-radius:8px; padding:5px 14px; cursor:pointer; font-weight:600; }
   pre.json { margin:0; padding:12px 16px; font:12px/1.45 Consolas,monospace; max-height:560px; overflow:auto; white-space:pre-wrap; }
+  fieldset { min-width:0; }
+  .ihd .ttl { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 </style>
 </head>
 <body>
 <header class="top">
   <span class="crumbs">Администрирование / Системные настройки /</span>
-  <h1>Футер LE/PI</h1>
+  <h1>Футер: Контакты и О банке</h1>
 </header>
-<div class="note">Макет к CRYPTOIBIV-2541. Форма слева строится из <code>schema.json</code> по правилам админки
-  (<code>x-ui-type</code>, включая новые <code>object_list</code>, <code>localized_text</code> и <code>x-ui-visibleIf</code>; поля языков — по списку доступных локалей). Справа — как футер и окна
-  будут выглядеть на LE/PI. Данные никуда не сохраняются.</div>
+<div class="note"><b>Макет для согласования (CRYPTOIBIV-2541).</b> Слева — форма в админке, справа — что увидит клиент LE. Изменения сразу видны справа и никуда не сохраняются.<br>
+  <b>Настраивается:</b> строки внутри блоков — добавить, изменить, удалить, переставить, перевести. <b>Не настраивается:</b> сами окна и блоки, их названия и иконки.
+  Пустой блок клиенту не показывается. Для PI данные будут свои, их состав определим позже. Картинки и оформление окон справа условные.</div>
 <main>
   <section class="card">
     <div class="hd"><b>Настройка</b></div>
     <div class="bd">
       <div class="meta">
         <div>Код</div><div><code>system.ui.footer</code></div>
-        <div>Группа / категория</div><div>COMMON / SYSTEM</div>
+        <div>Группа / категория</div><div>SYSTEM / COMMON</div>
         <div>Доступ без авторизации</div><div>да</div>
       </div>
     </div>
@@ -116,28 +118,34 @@
   </section>
 
   <section class="card" style="position:sticky; top:16px">
-    <div class="hd"><b>Предпросмотр</b></div>
+    <div class="hd"><b>Предпросмотр LE</b></div>
     <div class="pv-ctrl">
-      Канал <span class="seg" id="chSeg"><button class="active" data-v="LE">LE — вход</button><button data-v="PI">PI</button></span>
       Язык <span class="seg" id="lnSeg"></span>
       <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="esToggle">добавить локаль es (имитация)</label>
+      <label>По умолчанию <select id="defSel" style="width:auto"></select></label>
     </div>
     <div class="screen" id="screen"></div>
   </section>
 </main>
 
 <script>
-const SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Футер LE/PI", "description": "Ссылки футера и содержимое их окон. Порядок ссылок и строк — как в списке.", "type": "object", "required": ["links"], "additionalProperties": false, "properties": {"links": {"type": "array", "x-ui-type": "object_list", "title": "Ссылки футера", "x-ui-options": {"addButtonText": "Добавить ссылку", "itemTitleField": "code"}, "items": {"type": "object", "required": ["code", "isEnabled", "channels", "type", "title"], "additionalProperties": false, "properties": {"code": {"type": "string", "x-ui-type": "input", "title": "Код ссылки", "description": "Латиница, уникальный в списке. Для type=builtin — код встроенного окна фронта.", "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"}, "isEnabled": {"type": "boolean", "x-ui-type": "switcher", "title": "Показывать"}, "channels": {"type": "array", "x-ui-type": "multiselect", "title": "Где показывать", "items": {"type": "string", "enum": ["LE", "PI"]}, "minItems": 1, "uniqueItems": true}, "type": {"type": "string", "x-ui-type": "select", "title": "Тип ссылки", "description": "dialog — окно из этой настройки; url — переход по адресу; builtin — встроенное окно фронта (курсы, точки обслуживания, загрузки).", "enum": ["dialog", "url", "builtin"], "items": {"enum": ["dialog", "url", "builtin"]}}, "title": {"type": "object", "x-ui-type": "localized_text", "title": "Название ссылки", "required": ["ru"], "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": ["string", "null"], "maxLength": 50}, "properties": {"ru": {"type": "string", "minLength": 1}}}, "url": {"type": ["string", "null"], "x-ui-type": "input", "title": "Адрес (для type=url)", "format": "uri", "x-ui-visibleIf": {"type": "url"}}, "dialog": {"type": ["object", "null"], "title": "Окно (для type=dialog)", "additionalProperties": false, "properties": {"image": {"type": ["string", "null"], "x-ui-type": "select", "title": "Картинка в шапке окна", "enum": ["contacts", "bank", null], "items": {"enum": ["contacts", "bank"]}}, "title": {"type": "object", "x-ui-type": "localized_text", "title": "Заголовок окна", "required": ["ru"], "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": ["string", "null"], "maxLength": 100}, "properties": {"ru": {"type": "string", "minLength": 1}}}, "sections": {"type": "array", "x-ui-type": "object_list", "title": "Блоки окна", "x-ui-options": {"addButtonText": "Добавить блок"}, "items": {"type": "object", "required": ["title", "items"], "additionalProperties": false, "properties": {"icon": {"type": ["string", "null"], "x-ui-type": "select", "title": "Иконка блока", "enum": ["support", "bank", "card", "location", "phone", "mail", "clock", null], "items": {"enum": ["support", "bank", "card", "location", "phone", "mail", "clock"]}}, "title": {"type": "object", "x-ui-type": "localized_text", "title": "Заголовок блока", "required": ["ru"], "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": ["string", "null"], "maxLength": 100}, "properties": {"ru": {"type": "string", "minLength": 1}}}, "items": {"type": "array", "x-ui-type": "object_list", "title": "Строки блока", "minItems": 1, "x-ui-options": {"addButtonText": "Добавить строку"}, "items": {"type": "object", "required": ["type", "label", "value"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — ссылка tel:, email — mailto:, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "required": ["ru"], "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": ["string", "null"], "maxLength": 100}, "properties": {"ru": {"type": "string", "minLength": 1}}}, "value": {"type": "object", "x-ui-type": "localized_text", "title": "Значение", "description": "Для phone, email и url заполнять только RU — значение одно для всех языков.", "required": ["ru"], "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": ["string", "null"], "maxLength": 500}, "properties": {"ru": {"type": "string", "minLength": 1}}, "x-ui-options": {"multiline": true}}}}}}}}}, "x-ui-visibleIf": {"type": "dialog"}}}, "allOf": [{"if": {"properties": {"type": {"const": "dialog"}}}, "then": {"required": ["dialog"], "properties": {"dialog": {"type": "object", "required": ["title", "sections"]}}}}, {"if": {"properties": {"type": {"const": "url"}}}, "then": {"required": ["url"], "properties": {"url": {"type": "string"}}}}, {"if": {"properties": {"type": {"const": "builtin"}}}, "then": {"properties": {"code": {"enum": ["exchangeRates", "servicePoints", "downloads"]}}}}]}}}};
-const INITIAL = {"links": [{"code": "contacts", "isEnabled": true, "channels": ["LE", "PI"], "type": "dialog", "title": {"ru": "Контакты", "en": "Contacts"}, "dialog": {"image": "contacts", "title": {"ru": "Контакты", "en": "Contacts"}, "sections": [{"icon": "support", "title": {"ru": "Техническая поддержка", "en": "Technical support"}, "items": [{"type": "phone", "label": {"ru": "Короткий номер МТС, Life, A1", "en": "Short number MTS, Life, A1"}, "value": {"ru": "477"}}, {"type": "phone", "label": {"ru": "МТС", "en": "MTS"}, "value": {"ru": "+375 (33) 333-84-94"}}, {"type": "phone", "label": {"ru": "Life", "en": "Life"}, "value": {"ru": "+375 (25) 333-84-94"}}, {"type": "phone", "label": {"ru": "A1", "en": "A1"}, "value": {"ru": "+375 (29) 333-84-94"}}, {"type": "email", "label": {"ru": "Почта", "en": "Email"}, "value": {"ru": "support@wcb.by"}}]}]}}, {"code": "exchangeRates", "isEnabled": true, "channels": ["PI"], "type": "builtin", "title": {"ru": "Курсы валют", "en": "Exchange rates"}}, {"code": "servicePoints", "isEnabled": true, "channels": ["PI"], "type": "builtin", "title": {"ru": "Точки обслуживания", "en": "Service points"}}, {"code": "downloads", "isEnabled": true, "channels": ["PI"], "type": "builtin", "title": {"ru": "Загрузки", "en": "Downloads"}}, {"code": "bankInfo", "isEnabled": true, "channels": ["LE", "PI"], "type": "dialog", "title": {"ru": "О банке", "en": "About the bank"}, "dialog": {"image": "bank", "title": {"ru": "Информация о банке", "en": "About the bank"}, "sections": [{"icon": "location", "title": {"ru": "Адрес главного офиса", "en": "Head office address"}, "items": [{"type": "text", "label": {"ru": "Юридический адрес", "en": "Legal address"}, "value": {"ru": "220030, Минск, Республика Беларусь, ул. Свердлова, д.11, пом.327а, каб.1", "en": "220030, Minsk, Republic of Belarus, Sverdlova st. 11, premises 327a, office 1"}}]}]}}]};
+const SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Футер: «Контакты» и «О банке»", "description": "Строки внутри блоков окон «Контакты» и «О банке». Пустой блок не показывается.", "type": "object", "required": ["defaultLocale", "le"], "additionalProperties": false, "properties": {"defaultLocale": {"type": "string", "pattern": "^[a-z]{2,3}$", "x-ui-type": "default_locale", "title": "Язык по умолчанию", "description": "Заполняется админкой при сохранении из available_locale (is_default)."}, "le": {"type": "object", "title": "LE", "required": ["contacts", "bankInfo"], "additionalProperties": false, "properties": {"contacts": {"type": "object", "title": "Окно «Контакты»", "required": ["main", "techSupport", "cardSupport"], "additionalProperties": false, "properties": {"main": {"type": "array", "x-ui-type": "object_list", "title": "Главный офис", "x-ui-options": {"addButtonText": "Добавить строку", "itemTitleField": "label"}, "items": {"type": "object", "required": ["type", "label"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — телефон, email — почта, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 100}, "minProperties": 1, "x-ui-options": {"requiredLocale": "default"}}, "value": {"type": "string", "x-ui-type": "input", "title": "Значение", "description": "Одинаково для всех языков. Телефон — цифры, +, скобки, пробелы, дефисы; почта — name@domain; ссылка — начинается с https://", "minLength": 1, "maxLength": 200, "x-ui-visibleIf": {"type": ["phone", "email", "url"]}}, "text": {"type": "object", "x-ui-type": "localized_text", "title": "Текст", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}, "minProperties": 1, "x-ui-options": {"multiline": true, "requiredLocale": "default"}, "x-ui-visibleIf": {"type": "text"}}}, "allOf": [{"if": {"properties": {"type": {"const": "text"}}, "required": ["type"]}, "then": {"required": ["text"]}}, {"if": {"properties": {"type": {"const": "phone"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^\\+?[0-9(][0-9 ()-]{0,28}[0-9]$"}}}}, {"if": {"properties": {"type": {"const": "email"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^[^\\s@<>\"]+@[^\\s@<>\"]+\\.[^\\s@<>\"]+$"}}}}, {"if": {"properties": {"type": {"const": "url"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^https://[^\\s<>\"]+$"}}}}]}}, "techSupport": {"type": "array", "x-ui-type": "object_list", "title": "Техническая поддержка", "x-ui-options": {"addButtonText": "Добавить строку", "itemTitleField": "label"}, "items": {"type": "object", "required": ["type", "label"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — телефон, email — почта, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 100}, "minProperties": 1, "x-ui-options": {"requiredLocale": "default"}}, "value": {"type": "string", "x-ui-type": "input", "title": "Значение", "description": "Одинаково для всех языков. Телефон — цифры, +, скобки, пробелы, дефисы; почта — name@domain; ссылка — начинается с https://", "minLength": 1, "maxLength": 200, "x-ui-visibleIf": {"type": ["phone", "email", "url"]}}, "text": {"type": "object", "x-ui-type": "localized_text", "title": "Текст", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}, "minProperties": 1, "x-ui-options": {"multiline": true, "requiredLocale": "default"}, "x-ui-visibleIf": {"type": "text"}}}, "allOf": [{"if": {"properties": {"type": {"const": "text"}}, "required": ["type"]}, "then": {"required": ["text"]}}, {"if": {"properties": {"type": {"const": "phone"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^\\+?[0-9(][0-9 ()-]{0,28}[0-9]$"}}}}, {"if": {"properties": {"type": {"const": "email"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^[^\\s@<>\"]+@[^\\s@<>\"]+\\.[^\\s@<>\"]+$"}}}}, {"if": {"properties": {"type": {"const": "url"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^https://[^\\s<>\"]+$"}}}}]}}, "cardSupport": {"type": "array", "x-ui-type": "object_list", "title": "Центр поддержки владельцев карт", "x-ui-options": {"addButtonText": "Добавить строку", "itemTitleField": "label"}, "items": {"type": "object", "required": ["type", "label"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — телефон, email — почта, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 100}, "minProperties": 1, "x-ui-options": {"requiredLocale": "default"}}, "value": {"type": "string", "x-ui-type": "input", "title": "Значение", "description": "Одинаково для всех языков. Телефон — цифры, +, скобки, пробелы, дефисы; почта — name@domain; ссылка — начинается с https://", "minLength": 1, "maxLength": 200, "x-ui-visibleIf": {"type": ["phone", "email", "url"]}}, "text": {"type": "object", "x-ui-type": "localized_text", "title": "Текст", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}, "minProperties": 1, "x-ui-options": {"multiline": true, "requiredLocale": "default"}, "x-ui-visibleIf": {"type": "text"}}}, "allOf": [{"if": {"properties": {"type": {"const": "text"}}, "required": ["type"]}, "then": {"required": ["text"]}}, {"if": {"properties": {"type": {"const": "phone"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^\\+?[0-9(][0-9 ()-]{0,28}[0-9]$"}}}}, {"if": {"properties": {"type": {"const": "email"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^[^\\s@<>\"]+@[^\\s@<>\"]+\\.[^\\s@<>\"]+$"}}}}, {"if": {"properties": {"type": {"const": "url"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^https://[^\\s<>\"]+$"}}}}]}}}}, "bankInfo": {"type": "object", "title": "Окно «О банке»", "required": ["main", "requisites"], "additionalProperties": false, "properties": {"main": {"type": "array", "x-ui-type": "object_list", "title": "Адрес главного офиса", "x-ui-options": {"addButtonText": "Добавить строку", "itemTitleField": "label"}, "items": {"type": "object", "required": ["type", "label"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — телефон, email — почта, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 100}, "minProperties": 1, "x-ui-options": {"requiredLocale": "default"}}, "value": {"type": "string", "x-ui-type": "input", "title": "Значение", "description": "Одинаково для всех языков. Телефон — цифры, +, скобки, пробелы, дефисы; почта — name@domain; ссылка — начинается с https://", "minLength": 1, "maxLength": 200, "x-ui-visibleIf": {"type": ["phone", "email", "url"]}}, "text": {"type": "object", "x-ui-type": "localized_text", "title": "Текст", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}, "minProperties": 1, "x-ui-options": {"multiline": true, "requiredLocale": "default"}, "x-ui-visibleIf": {"type": "text"}}}, "allOf": [{"if": {"properties": {"type": {"const": "text"}}, "required": ["type"]}, "then": {"required": ["text"]}}, {"if": {"properties": {"type": {"const": "phone"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^\\+?[0-9(][0-9 ()-]{0,28}[0-9]$"}}}}, {"if": {"properties": {"type": {"const": "email"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^[^\\s@<>\"]+@[^\\s@<>\"]+\\.[^\\s@<>\"]+$"}}}}, {"if": {"properties": {"type": {"const": "url"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^https://[^\\s<>\"]+$"}}}}]}}, "requisites": {"type": "array", "x-ui-type": "object_list", "title": "Реквизиты", "x-ui-options": {"addButtonText": "Добавить строку", "itemTitleField": "label"}, "items": {"type": "object", "required": ["type", "label"], "additionalProperties": false, "properties": {"type": {"type": "string", "x-ui-type": "select", "title": "Тип значения", "description": "phone — телефон, email — почта, url — ссылка, text — обычный текст.", "enum": ["phone", "email", "url", "text"], "items": {"enum": ["phone", "email", "url", "text"]}}, "label": {"type": "object", "x-ui-type": "localized_text", "title": "Подпись", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 100}, "minProperties": 1, "x-ui-options": {"requiredLocale": "default"}}, "value": {"type": "string", "x-ui-type": "input", "title": "Значение", "description": "Одинаково для всех языков. Телефон — цифры, +, скобки, пробелы, дефисы; почта — name@domain; ссылка — начинается с https://", "minLength": 1, "maxLength": 200, "x-ui-visibleIf": {"type": ["phone", "email", "url"]}}, "text": {"type": "object", "x-ui-type": "localized_text", "title": "Текст", "propertyNames": {"type": "string", "pattern": "^[a-z]{2,3}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}, "minProperties": 1, "x-ui-options": {"multiline": true, "requiredLocale": "default"}, "x-ui-visibleIf": {"type": "text"}}}, "allOf": [{"if": {"properties": {"type": {"const": "text"}}, "required": ["type"]}, "then": {"required": ["text"]}}, {"if": {"properties": {"type": {"const": "phone"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^\\+?[0-9(][0-9 ()-]{0,28}[0-9]$"}}}}, {"if": {"properties": {"type": {"const": "email"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^[^\\s@<>\"]+@[^\\s@<>\"]+\\.[^\\s@<>\"]+$"}}}}, {"if": {"properties": {"type": {"const": "url"}}, "required": ["type"]}, "then": {"required": ["value"], "properties": {"value": {"pattern": "^https://[^\\s<>\"]+$"}}}}]}}}}}}, "pi": {"type": "object", "title": "PI", "description": "Состав полей будет определён позже.", "additionalProperties": false, "properties": {}}}};
+const INITIAL = {"defaultLocale": "ru", "le": {"contacts": {"main": [], "techSupport": [{"type": "phone", "label": {"ru": "Короткий номер МТС, Life, A1", "en": "Short number for MTS, Life, A1"}, "value": "477"}, {"type": "phone", "label": {"ru": "МТС", "en": "MTS"}, "value": "+375 (33) 333-84-94"}, {"type": "phone", "label": {"ru": "Life", "en": "Life"}, "value": "+375 (25) 333-84-94"}, {"type": "phone", "label": {"ru": "A1", "en": "A1"}, "value": "+375 (29) 333-84-94"}, {"type": "email", "label": {"ru": "Почта", "en": "Mail"}, "value": "support@wcb.by"}, {"type": "text", "label": {"ru": "Режим работы", "en": "Working hours"}, "text": {"ru": "Круглосуточно", "en": "24/7"}}], "cardSupport": []}, "bankInfo": {"main": [{"type": "text", "label": {"ru": "Юридический адрес", "en": "Legal address"}, "text": {"ru": "220030, Минск, Республика Беларусь, ул. Свердлова, д.11, пом.327а, каб.1", "en": "220030, Minsk, Republic of Belarus, Sverdlova st. 11, premises 327a, office 1"}}], "requisites": [{"type": "text", "label": {"ru": "Название компании", "en": "Company name"}, "text": {"ru": "ЗАО Уайт Бэнк"}}, {"type": "text", "label": {"ru": "УНП", "en": "TIN"}, "text": {"ru": "150801444"}}, {"type": "text", "label": {"ru": "SWIFT-код", "en": "SWIFT Code"}, "text": {"ru": "WHBKBY25"}}]}}, "pi": {}};
 let data = JSON.parse(JSON.stringify(INITIAL));
 const collapsed = new Set();      // пути свёрнутых карточек
-let channel = 'LE', lang = 'ru', openDialog = null, touched = false;
+let lang = 'ru', openDialog = 'contacts', touched = false;
 // имитация ответа svc-common-localization available-locale/find
-let LOCALES = [{ code:'ru', name:'Русский' }, { code:'en', name:'English' }];
+let LOCALES = [{ code:'ru', name:'Русский', isDefault:true }, { code:'en', name:'English', isDefault:false }]; // как на dev
+const defLocale = () => (LOCALES.find(l => l.isDefault) || LOCALES[0]).code;
 
-const ICONS = { support:'🎧', bank:'🏦', card:'💳', location:'📍', phone:'📞', mail:'✉️', clock:'🕒' };
-const IMAGES = { contacts:'📱', bank:'🏢' };
-const BUILTIN = { exchangeRates:'Курсы валют (встроенное окно фронта)', servicePoints:'Точки обслуживания (встроенное окно фронта)', downloads:'Загрузки (встроенное окно фронта)' };
+const UI = { // это знает фронт, в настройке этого нет
+  contacts: { link:{ru:'Контакты',en:'Contacts'}, title:{ru:'Контакты',en:'Contacts'}, img:'📱', blocks:{
+    main:['🏦',{ru:'Главный офис',en:'Main office'}], techSupport:['🎧',{ru:'Техническая поддержка',en:'Technical support'}], cardSupport:['💳',{ru:'Центр поддержки владельцев карт',en:'Card holders support center'}] } },
+  bankInfo: { link:{ru:'О банке',en:'Bank info'}, title:{ru:'Информация о банке',en:'Bank info'}, img:'🏢', blocks:{
+    main:['📍',{ru:'Адрес главного офиса',en:'Main office address'}], requisites:['📄',{ru:'Реквизиты',en:'Requisites'}] } },
+};
+
+
 
 const mainType = s => Array.isArray(s.type) ? s.type.find(t => t !== 'null') : s.type;
 const get = (path) => path.reduce((o, k) => (o == null ? undefined : o[k]), data);
@@ -155,7 +163,9 @@ function defaults(s) {
   if (s.enum || (s.items && s.items.enum)) return enumOf(s)[0];
   return '';
 }
-const txt = (o) => (o && (o[lang] || o.ru)) || '';
+// язык интерфейса → первый заполненный (админка сохраняет язык по умолчанию первым)
+// язык интерфейса → defaultLocale из настройки → любой заполненный
+const txt = (o) => (o && (o[lang] || o[data.defaultLocale] || Object.values(o).find(Boolean))) || '';
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e.setAttribute(k, v); }
@@ -167,7 +177,7 @@ function renderProps(schema, path, parentVal) {
   const req = schema.required || [];
   return Object.entries(schema.properties).map(([key, ps]) => {
     const vis = ps['x-ui-visibleIf'];
-    if (vis && !Object.entries(vis).every(([k, v]) => parentVal && parentVal[k] === v)) return null;
+    if (vis && !Object.entries(vis).every(([k, v]) => parentVal && (Array.isArray(v) ? v.includes(parentVal[k]) : parentVal[k] === v))) return null;
     return renderField(ps, [...path, key], req.includes(key), key);
   });
 }
@@ -183,6 +193,7 @@ function renderField(s, path, required, key) {
   }
   if (ui === 'object_list') return renderList(s, path, title);
   if (ui === 'localized_text') return renderLocalized(s, path, title);
+  if (ui === 'default_locale') { set(path, defLocale()); return h('div', { class:'help', style:'margin-bottom:12px' }, `${title}: ${defLocale()} — подставляется из доступных локалей при сохранении`); }
   if (ui === 'switcher') {
     const b = h('button', { class:'sw' + (val ? ' on' : ''), type:'button', onclick: () => { set(path, !get(path)); rerender(); } });
     return h('div', { class:'switch' }, b, h('span', {}, title));
@@ -216,11 +227,11 @@ function renderField(s, path, required, key) {
 function renderLocalized(s, path, title) {
   let val = get(path);
   if (val == null || typeof val !== 'object') { val = {}; set(path, val); }
-  const req = s.required || [];
+  const req = (s['x-ui-options'] || {}).requiredLocale === 'default' ? [defLocale()] : [];
   const lim = (s.additionalProperties || {}).maxLength;
   const multi = (s['x-ui-options'] || {}).multiline;
   // поля: доступные локали + языки, которые уже есть в данных (чтобы не потерять текст отключённой локали)
-  const codes = [...LOCALES.map(l => l.code), ...Object.keys(val).filter(k => !LOCALES.some(l => l.code === k))];
+  const codes = [defLocale(), ...LOCALES.map(l => l.code).filter(c => c !== defLocale()), ...Object.keys(val).filter(k => !LOCALES.some(l => l.code === k))];
   const cells = codes.map(code => {
     const known = LOCALES.find(l => l.code === code);
     const isReq = req.includes(code);
@@ -230,7 +241,7 @@ function renderLocalized(s, path, title) {
     const err = check(val[code], { maxLength: lim }, isReq);
     if (err) ctl.classList.add('bad');
     return h('div', { class:'field' },
-      h('label', { class:'fl' }, isReq ? h('span', { class:'req' }, '*') : null, code.toUpperCase(), known ? '' : ' (локаль недоступна)'),
+      h('label', { class:'fl' }, isReq ? h('span', { class:'req' }, '*') : null, code.toUpperCase(), isReq ? ' (по умолчанию)' : '', known ? '' : ' (локаль недоступна)'),
       ctl, err ? h('div', { class:'errtxt' }, err) : null);
   });
   return h('fieldset', { class:'grp' }, h('legend', {}, title),
@@ -255,8 +266,8 @@ function validate(el, s, required) {
 function itemCaption(item) {
   if (!item) return '';
   const t = item.title || item.label;
-  const main = t ? (t.ru || '') : '';
-  if (item.value) return `${main}: ${item.value.ru || ''}`;
+  const main = t ? (t[defLocale()] || Object.values(t).find(Boolean) || '') : '';
+  if (item.value || item.text) return `${main}: ${item.value || (item.text && (item.text[defLocale()] || Object.values(item.text).find(Boolean))) || ''}`;
   return main || item.code || '';
 }
 
@@ -292,70 +303,57 @@ function renderList(s, path, title) {
 function renderPreview() {
   const scr = document.getElementById('screen');
   scr.innerHTML = '';
-  const links = (data.links || []).filter(l => l && l.isEnabled && (l.channels || []).includes(channel));
-  const page = h('div', { class:'page' }, channel === 'LE'
-    ? h('div', { class:'login' }, h('b', {}, 'Добро пожаловать'), h('div', { class:'inp' }), h('div', { class:'inp' }), h('div', { class:'bt' }))
-    : 'Главная страница PI');
-  const foot = h('div', { class:'foot ' + channel.toLowerCase() },
-    links.length ? links.map(l => h('a', { onclick: () => { openDialog = l; renderPreview(); }, title: l.type === 'url' ? l.url : '' }, txt(l.title) || l.code))
-                 : h('span', { class:'empty' }, 'Нет ссылок для канала ' + channel));
-  scr.append(page, foot);
-  if (openDialog && data.links.includes(openDialog)) scr.append(renderDialog(openDialog));
+  scr.append(h('div', { class:'page' }, h('div', { class:'login' }, h('b', {}, 'Добро пожаловать'), h('div', { class:'inp' }), h('div', { class:'inp' }), h('div', { class:'bt' }))),
+    h('div', { class:'foot le' }, Object.keys(UI).map(k => h('a', { onclick: () => { openDialog = k; renderPreview(); } }, txt(UI[k].link)))));
+  if (openDialog) scr.append(renderDialog(openDialog));
 }
 function renderLine(it) {
-  const v = txt(it.value);
+  const v = it.type === 'text' ? txt(it.text) : (it.value || '');
   let node = v;
   if (it.type === 'phone') node = h('a', { href:'tel:' + v.replace(/[\s()\-]/g, '') }, v);
   else if (it.type === 'email') node = h('a', { href:'mailto:' + v }, v);
   else if (it.type === 'url') node = h('a', { href:v, target:'_blank' }, v);
   return h('div', { class:'ln' }, txt(it.label) ? txt(it.label) + ': ' : '', node);
 }
-function renderDialog(l) {
+function renderDialog(k) {
   const close = () => { openDialog = null; renderPreview(); };
-  let img = '🔗', title = txt(l.title), body;
-  if (l.type === 'dialog' && l.dialog) {
-    img = IMAGES[l.dialog.image] || '';
-    title = txt(l.dialog.title);
-    body = (l.dialog.sections || []).map(sec => h('div', { class:'sec' },
-      h('div', { class:'ic' }, ICONS[sec.icon] || ''),
-      h('div', {}, h('div', { class:'st' }, txt(sec.title)), (sec.items || []).map(renderLine))));
-  } else if (l.type === 'builtin') {
-    body = h('div', { class:'ln' }, BUILTIN[l.code] || ('Неизвестное встроенное окно: ' + l.code));
-  } else {
-    body = h('div', { class:'ln' }, 'Откроется в новой вкладке: ', h('a', { href:l.url || '#', target:'_blank' }, l.url || '(адрес не задан)'));
-  }
+  const w = UI[k];
+  const body = Object.entries(w.blocks).filter(([b]) => ((data.le[k] || {})[b] || []).length).map(([b, [icon, title]]) => h('div', { class:'sec' },
+    h('div', { class:'ic' }, icon), h('div', {}, h('div', { class:'st' }, txt(title)), data.le[k][b].map(renderLine))));
   return h('div', { class:'overlay', onclick: e => { if (e.target === e.currentTarget) close(); } },
-    h('div', { class:'dlg' }, img ? h('div', { class:'img' }, img) : null,
-      h('div', { class:'body' }, h('h3', {}, title), body),
+    h('div', { class:'dlg' }, h('div', { class:'img' }, w.img), h('div', { class:'body' }, h('h3', {}, txt(w.title)), body),
       h('div', { class:'act' }, h('button', { onclick: close }, lang === 'en' ? 'OK' : 'Понятно'))));
 }
 
 // ---------- validation summary (упрощённо: required/pattern/minItems/условия типа) ----------
+const txtDef = o => o && o[defLocale()];
+const FORMAT_HINTS = { phone:'неверный телефон — допустимы цифры, +, скобки, пробелы и дефисы', email:'неверный адрес почты', url:'ссылка должна начинаться с https://' };
+// шаблоны берутся из схемы, чтобы макет проверял то же, что и бэкенд
+const FORMATS = Object.fromEntries(SCHEMA.properties.le.properties.contacts.properties.main.items.allOf
+  .filter(c => c.then.properties).map(c => { const type = c.if.properties.type.const; return [type, [new RegExp(c.then.properties.value.pattern), FORMAT_HINTS[type]]]; }));
 function collectErrors() {
   const errs = [];
-  const codes = new Set();
-  (data.links || []).forEach((l, i) => {
-    const n = `Ссылка ${i + 1}`;
-    if (!l.code || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(l.code)) errs.push(`${n}: код`);
-    if (codes.has(l.code)) errs.push(`${n}: код «${l.code}» повторяется`); codes.add(l.code);
-    if (!l.channels || !l.channels.length) errs.push(`${n}: не выбран канал`);
-    if (!l.title || !l.title.ru) errs.push(`${n}: название RU`);
-    if (l.type === 'url' && !l.url) errs.push(`${n}: адрес`);
-    if (l.type === 'builtin' && !BUILTIN[l.code]) errs.push(`${n}: неизвестный встроенный код`);
-    if (l.type === 'dialog') {
-      const d = l.dialog || {};
-      if (!d.title || !d.title.ru) errs.push(`${n}: заголовок окна RU`);
-      (d.sections || []).forEach((s, j) => {
-        if (!s.title || !s.title.ru) errs.push(`${n}, блок ${j + 1}: заголовок RU`);
-        if (!s.items || !s.items.length) errs.push(`${n}, блок ${j + 1}: нет строк`);
-        (s.items || []).forEach((it, k) => { if (!it.label || !it.label.ru || !it.value || !it.value.ru) errs.push(`${n}, блок ${j + 1}, строка ${k + 1}: подпись/значение RU`); });
-      });
-    }
+  for (const k of Object.keys(UI)) for (const b of Object.keys(UI[k].blocks)) ((data.le[k] || {})[b] || []).forEach((it, i) => {
+    const at = `${UI[k].link.ru} / ${UI[k].blocks[b][1].ru}, строка ${i + 1}`;
+    if (!txtDef(it.label)) errs.push(`${at}: не заполнена подпись`);
+    if (it.type === 'text' ? !txtDef(it.text) : !it.value) errs.push(`${at}: не заполнено значение`);
+    else if (FORMATS[it.type] && !FORMATS[it.type][0].test(it.value)) errs.push(`${at}: ${FORMATS[it.type][1]}`);
   });
   return errs;
 }
-function clean(o) { // убрать поля, скрытые по x-ui-visibleIf, перед сохранением
-  return { links: (o.links || []).map(l => { const c = { ...l }; if (c.type !== 'dialog') delete c.dialog; if (c.type !== 'url') delete c.url; return c; }) };
+function orderLoc(x) { // тексты: язык по умолчанию первым
+  if (Array.isArray(x)) return x.map(orderLoc);
+  if (x && typeof x === 'object') {
+    const ks = Object.keys(x);
+    if (ks.length && ks.every(k => /^[a-z]{2,3}$/.test(k))) { const d = defLocale(); const r = {}; if (d in x) r[d] = x[d]; ks.filter(k => k !== d).forEach(k => r[k] = x[k]); return r; }
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, orderLoc(v)]));
+  }
+  return x;
+}
+function clean(o) { // убрать поля, скрытые по x-ui-visibleIf
+  const r = { defaultLocale: defLocale(), le: {}, pi: {} };
+  for (const k of Object.keys(UI)) { r.le[k] = {}; for (const b of Object.keys(UI[k].blocks)) r.le[k][b] = ((o.le[k] || {})[b] || []).map(i => { const c = { ...i }; if (c.type === 'text') delete c.value; else delete c.text; return c; }); }
+  return orderLoc(r);
 }
 
 function refresh() {
@@ -365,7 +363,7 @@ function refresh() {
   if (!touched) { st.textContent = ''; return; }
   const errs = collectErrors();
   st.className = 'status ' + (errs.length ? 'bad' : 'ok');
-  st.textContent = errs.length ? 'Ошибки: ' + errs.slice(0, 3).join('; ') + (errs.length > 3 ? ` и ещё ${errs.length - 3}` : '') : 'Данные валидны';
+  st.textContent = errs.length ? 'Не сохранено. ' + errs.slice(0, 3).join('; ') + (errs.length > 3 ? ` и ещё ${errs.length - 3}` : '') : 'Сохранено (в макете — только проверка)';
 }
 function rerender() {
   const f = document.getElementById('formTab');
@@ -383,23 +381,26 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 });
 const seg = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
   document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('active', x === b)); fn(b.dataset.v); openDialog = null; renderPreview(); });
-seg('chSeg', v => channel = v);
+
 function renderLangSeg() {
+  const ds = document.getElementById('defSel'); ds.innerHTML = '';
+  LOCALES.forEach(l => { const o = h('option', { value:l.code }, l.code); if (l.isDefault) o.selected = true; ds.append(o); });
+  ds.onchange = () => { LOCALES.forEach(l => l.isDefault = l.code === ds.value); rerender(); };
   const el = document.getElementById('lnSeg'); el.innerHTML = '';
   if (!LOCALES.some(l => l.code === lang)) lang = 'ru';
   LOCALES.forEach(l => el.append(h('button', { class: l.code === lang ? 'active' : '', onclick: () => { lang = l.code; openDialog = null; renderLangSeg(); renderPreview(); } }, l.code.toUpperCase())));
 }
 renderLangSeg();
 document.getElementById('esToggle').onchange = e => {
-  LOCALES = e.target.checked ? [...LOCALES, { code:'es', name:'Español' }] : LOCALES.filter(l => l.code !== 'es');
+  LOCALES = e.target.checked ? [...LOCALES, { code:'es', name:'Español', isDefault:false }] : LOCALES.filter(l => l.code !== 'es');
   renderLangSeg(); rerender();
 };
 document.getElementById('saveBtn').onclick = () => { touched = true; refresh(); };
 document.getElementById('resetBtn').onclick = () => { data = JSON.parse(JSON.stringify(INITIAL)); touched = false; collapsed.clear(); initCollapse(); rerender(); };
-function initCollapse() { (data.links || []).forEach((l, i) => { if (i > 0) collapsed.add(`links.${i}`); }); }
+function initCollapse() { for (const k of Object.keys(UI)) for (const b of Object.keys(UI[k].blocks)) (data.le[k][b] || []).forEach((_, i) => collapsed.add(`le.${k}.${b}.${i}`)); }
 initCollapse();
-const m = location.hash.match(/open=(\w+)(?:&ch=(\w+))?(?:&ln=(\w+))?/);
-if (m) { if (m[2]) channel = m[2]; if (m[3]) { if (m[3] === 'es') { LOCALES.push({ code:'es', name:'Español' }); document.getElementById('esToggle').checked = true; } lang = m[3]; renderLangSeg(); } openDialog = data.links.find(l => l.code === m[1]) || null; }
+const m = location.hash.match(/open=(\w+)(?:&ln=(\w+))?/);
+if (m) { if (m[2]) { lang = m[2]; renderLangSeg(); } openDialog = UI[m[1]] ? m[1] : null; }
 rerender();
 </script>
 </body>
