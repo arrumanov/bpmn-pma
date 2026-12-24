@@ -2,129 +2,148 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Макет: редактирование системной настройки system.ui.footer</title>
+<title>Макет: редактирование настройки «Футер: Контакты и О банке»</title>
 <style>
-  :root { --blue:#1b44c8; --border:#d9d9d9; --muted:#8c8c8c; --bg:#f5f6f8; --err:#ff4d4f; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#1f1f1f; background:var(--bg); }
-  header.top { background:#fff; border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; gap:16px; }
-  header.top .crumbs { color:var(--muted); }
-  header.top h1 { font-size:18px; margin:0; font-weight:600; }
-  .note { background:#fffbe6; border:1px solid #ffe58f; padding:8px 24px; font-size:13px; }
-  main { display:grid; grid-template-columns: minmax(520px, 1fr) 520px; gap:16px; padding:16px 24px; align-items:start; }
-  .card { background:#fff; border:1px solid #eee; border-radius:8px; }
-  .card > .hd { padding:12px 16px; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; gap:8px; }
-  .card > .bd { padding:16px; }
-  .meta { display:grid; grid-template-columns: 170px 1fr; gap:6px 12px; font-size:13px; }
-  .meta div:nth-child(odd) { color:var(--muted); }
-  .tabs { display:flex; gap:0; border-bottom:1px solid #f0f0f0; padding:0 16px; }
-  .tabs button { border:0; background:none; padding:10px 12px; cursor:pointer; font-size:14px; border-bottom:2px solid transparent; color:#595959; }
-  .tabs button.active { color:var(--blue); border-bottom-color:var(--blue); }
-  label.fl { display:block; font-size:13px; color:#434343; margin-bottom:4px; }
-  label.fl .req { color:var(--err); margin-right:3px; }
-  .help { font-size:12px; color:var(--muted); margin-top:2px; }
-  .field { margin-bottom:12px; }
-  .row2 { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
-  .locgrid { display:grid; gap:8px; }
-  input[type=text], textarea, select { width:100%; border:1px solid var(--border); border-radius:6px; padding:5px 10px; font:inherit; background:#fff; }
-  textarea { resize:vertical; min-height:34px; }
-  input.bad, textarea.bad { border-color:var(--err); }
-  .errtxt { color:var(--err); font-size:12px; }
-  fieldset.grp { border:1px solid #f0f0f0; border-radius:6px; padding:8px 12px 2px; margin:0 0 12px; }
-  fieldset.grp > legend { font-size:13px; font-weight:600; padding:0 4px; color:#262626; }
-  .list > .ltitle { font-weight:600; margin:4px 0 8px; }
-  .item { border:1px solid #e6e8ee; border-radius:8px; margin-bottom:10px; background:#fafbfc; }
-  .item > .ihd { display:flex; align-items:center; gap:8px; padding:6px 10px; cursor:pointer; user-select:none; }
-  .item > .ihd .num { color:var(--muted); font-size:12px; min-width:22px; }
-  .item > .ihd .ttl { flex:1; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .item > .ihd .tag { font-size:11px; border:1px solid #d6e0ff; background:#f0f4ff; color:var(--blue); border-radius:4px; padding:0 6px; }
-  .item > .ihd .tag.off { border-color:#ddd; background:#f5f5f5; color:#999; }
-  .item > .ibd { padding:10px 12px 2px; border-top:1px solid #eef0f4; background:#fff; border-radius:0 0 8px 8px; }
-  .item.collapsed > .ibd { display:none; }
-  .ib { border:1px solid var(--border); background:#fff; border-radius:4px; width:24px; height:24px; cursor:pointer; color:#595959; padding:0; }
-  .ib:hover { color:var(--blue); border-color:var(--blue); }
-  .ib.del:hover { color:var(--err); border-color:var(--err); }
-  .ib:disabled { opacity:.35; cursor:default; }
-  .addbtn { width:100%; border:1px dashed var(--border); background:#fff; border-radius:6px; padding:6px; cursor:pointer; color:#434343; margin-bottom:12px; }
-  .addbtn:hover { color:var(--blue); border-color:var(--blue); }
-  .switch { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
-  .sw { width:36px; height:20px; border-radius:10px; background:#bfbfbf; position:relative; cursor:pointer; border:0; flex:none; }
-  .sw::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
-  .sw.on { background:var(--blue); } .sw.on::after { left:18px; }
-  .ms { display:flex; gap:6px; flex-wrap:wrap; border:1px solid var(--border); border-radius:6px; padding:4px 6px; background:#fff; }
-  .ms label { display:flex; align-items:center; gap:4px; border:1px solid #eee; border-radius:4px; padding:0 6px; background:#fafafa; cursor:pointer; }
-  .footerbar { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:12px 16px; }
-  .btn { border:1px solid var(--border); background:#fff; border-radius:6px; padding:6px 16px; cursor:pointer; font:inherit; }
-  .btn.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
-  .status { font-size:13px; }
-  .status.ok { color:#389e0d; } .status.bad { color:var(--err); }
-  /* preview */
-  .pv-ctrl { display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid #f0f0f0; font-size:13px; flex-wrap:wrap; }
-  .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
-  .seg button { border:0; background:#fff; padding:3px 10px; cursor:pointer; font:inherit; }
+  :root { --blue:#286eeb; --le:#1843c6; --border:#cfd0d1; --split:#edeff2; --text:#14181f; --muted:#6f7276; --bg:#f5f6f7; --err:#d44327; --ok:#1b8751; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; height:100vh; min-height:720px; display:flex; flex-direction:column; font:14px/1.57 "Source Sans Pro","Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:#dfe2e7; }
+  button { font:inherit; }
+  .note { background:#fffbe6; border-bottom:1px solid #ffe58f; padding:8px 20px; font-size:13px; flex:none; }
+  .bar { display:flex; gap:16px; align-items:center; margin-top:6px; flex-wrap:wrap; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; vertical-align:middle; }
+  .seg button { border:0; background:#fff; padding:2px 10px; cursor:pointer; }
   .seg button.active { background:var(--blue); color:#fff; }
-  .screen { background:#f3f4f6; height:620px; position:relative; overflow:hidden; border-radius:0 0 8px 8px; display:flex; flex-direction:column; }
-  .screen .page { flex:1; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:13px; }
-  .screen .login { background:#fff; border-radius:12px; padding:18px 22px; width:230px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
-  .screen .login b { display:block; font-size:16px; color:#111; margin-bottom:10px; }
+  .lnk { border:0; background:none; color:var(--blue); cursor:pointer; padding:0; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 410px; gap:12px; padding:12px; }
+
+  /* страница админки */
+  .admin { position:relative; overflow:hidden; background:#fff; border-radius:8px; }
+  .admin .top { height:52px; border-bottom:1px solid var(--split); display:flex; align-items:center; gap:24px; padding:0 24px; color:var(--muted); font-weight:600; }
+  .admin .top .on { color:var(--text); border-top:2px solid var(--blue); line-height:50px; }
+  .admin h2 { font-size:18px; font-weight:600; margin:16px 24px; }
+  .admin table { width:calc(100% - 48px); margin:0 24px; border-collapse:collapse; font-size:13px; }
+  .admin th { text-align:left; background:#f7f8fa; font-weight:600; }
+  .admin th, .admin td { padding:10px 12px; border-bottom:1px solid var(--split); }
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; }
+
+  /* окно «Редактирование настройки» */
+  .modal { background:#fff; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 6px 16px rgba(0,0,0,.15); }
+  .modal.big { width:min(832px, calc(100% - 32px)); height:calc(100% - 48px); }
+  .modal.small { width:440px; max-height:60%; }
+  .modal .mh { flex:none; display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--split); font-size:18px; font-weight:600; }
+  .modal .mh button { border:0; background:none; font-size:22px; line-height:1; color:var(--muted); cursor:pointer; }
+  .modal .mb { flex:1; min-height:0; overflow:auto; padding:24px; }
+  .modal .mf { flex:none; display:flex; justify-content:flex-end; padding:10px 16px; border-top:1px solid var(--split); }
+  .btn { border:0; background:var(--blue); color:#fff; border-radius:8px; padding:5px 16px; font-weight:600; cursor:pointer; }
+  .toast { position:absolute; top:16px; right:16px; width:340px; max-width:80%; background:#fff; border-radius:8px; padding:14px 18px; box-shadow:0 6px 20px rgba(0,0,0,.25); border-left:4px solid var(--ok); z-index:5; white-space:pre-line; }
+  .toast.bad { border-left-color:var(--err); }
+
+  /* поля формы */
+  .field { margin-bottom:16px; }
+  label.fl { display:block; color:var(--muted); margin-bottom:6px; }
+  label.fl .req { display:none; }
+  input[type=text], textarea, .modal select { width:100%; border:1px solid var(--border); border-radius:8px; padding:4px 11px; font:inherit; color:inherit; background:#fff; min-height:32px; }
+  textarea { resize:vertical; display:block; }
+  input:disabled, textarea:disabled { background:var(--bg); color:#40454d; }
+  input:focus, textarea:focus, select:focus { outline:0; border-color:var(--blue); }
+  input.bad, textarea.bad { border-color:var(--err); }
+  .errtxt { color:var(--err); font-size:13px; }
+  .help { color:var(--muted); font-size:13px; }
+  fieldset.grp { min-width:0; border:0; border-left:2px solid var(--split); padding:0 0 0 12px; margin:0 0 16px; }
+  fieldset.grp > legend { font-weight:600; padding:0; margin-bottom:6px; }
+  .item fieldset.grp { border-left:0; padding-left:0; margin-bottom:12px; }
+  #formTab > fieldset.grp > legend { font-size:16px; }
+  .locgrid { display:grid; gap:8px; } .locgrid .field { margin-bottom:0; }
+  .modal.small .locgrid { grid-template-columns:1fr !important; }
+  .list { margin-bottom:16px; }
+  .list > .ltitle { font-weight:600; }
+  .item { border:1px solid var(--split); border-radius:8px; margin:8px 0; }
+  .item > .ihd { display:flex; align-items:center; gap:8px; padding:6px 12px; cursor:pointer; user-select:none; }
+  .item > .ihd .num { color:var(--muted); }
+  .item > .ihd .ttl { flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item > .ihd .tag { font-size:12px; background:#f2f6fc; color:var(--blue); border-radius:4px; padding:0 6px; }
+  .item > .ibd { padding:12px 12px 0; border-top:1px solid var(--split); }
+  .item.collapsed > .ibd { display:none; }
+  .ib { border:0; background:none; width:24px; height:24px; cursor:pointer; color:#48505e; padding:0; font-size:15px; }
+  .ib:hover { color:var(--blue); } .ib.del:hover { color:var(--err); } .ib:disabled { opacity:.3; cursor:default; }
+  .addbtn { width:100%; border:1px dashed var(--border); background:#fff; border-radius:8px; padding:4px; cursor:pointer; font-weight:600; }
+  .addbtn:hover { color:var(--blue); border-color:var(--blue); }
+
+  /* предпросмотр LE */
+  .side { background:#fff; border-radius:8px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .side .tabs { display:flex; border-bottom:1px solid var(--split); padding:0 12px; flex:none; }
+  .side .tabs button { border:0; background:none; padding:10px 10px; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; }
+  .side .tabs button.active { color:var(--text); font-weight:600; border-bottom-color:var(--blue); }
+  .pv { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .pv-ctrl { display:flex; gap:10px; align-items:center; padding:8px 12px; font-size:13px; flex-wrap:wrap; }
+  .screen { flex:1; min-height:0; background:#f3f4f6; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  .screen .page { flex:1; display:flex; align-items:center; justify-content:center; }
+  .screen .login { background:#fff; border-radius:12px; padding:18px 22px; width:230px; }
+  .screen .login b { display:block; font-size:16px; margin-bottom:10px; }
   .screen .login .inp { height:26px; border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; }
-  .screen .login .bt { height:28px; border-radius:6px; background:var(--blue); }
-  .screen .foot { border-top:1px solid #e5e7eb; background:#f3f4f6; padding:10px 14px; display:flex; gap:16px; flex-wrap:wrap; }
-  .screen .foot.le { justify-content:flex-end; } .screen .foot.pi { justify-content:center; }
-  .screen .foot a { color:var(--blue); font-weight:600; font-size:13px; text-decoration:none; cursor:pointer; }
-  .screen .foot .empty { color:#aaa; font-size:12px; }
-  .overlay { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
-  .dlg { width:380px; max-height:520px; overflow:auto; background:#fff; border-radius:14px; }
-  .dlg .img { background:#f3f4f6; height:96px; display:flex; align-items:center; justify-content:center; font-size:44px; border-radius:14px 14px 0 0; }
-  .dlg .body { padding:14px 22px 6px; }
+  .screen .login .bt { height:28px; border-radius:6px; background:var(--le); }
+  .screen .foot { padding:10px 14px; display:flex; gap:16px; justify-content:center; }
+  .screen .foot a { color:var(--le); font-weight:600; cursor:pointer; }
+  .overlay { position:absolute; inset:0 0 42px; background:rgba(20,24,31,.5); display:flex; align-items:center; justify-content:center; }
+  .dlg { width:370px; max-height:calc(100% - 16px); overflow:auto; background:#fff; border-radius:12px; }
+  .dlg .img { background:#f3f4f6; height:96px; display:flex; align-items:center; justify-content:center; font-size:44px; }
+  .dlg .body { padding:16px 20px 4px; }
   .dlg h3 { margin:0 0 12px; font-size:16px; }
   .dlg .sec { display:flex; gap:10px; margin-bottom:12px; }
-  .dlg .sec .ic { width:20px; flex:none; text-align:center; color:#555; }
+  .dlg .sec .ic { width:20px; flex:none; text-align:center; }
   .dlg .sec .st { font-weight:600; color:#555; margin-bottom:4px; }
-  .dlg .sec .ln { color:#777; font-size:13px; white-space:pre-line; }
-  .dlg .sec .ln a { color:var(--blue); text-decoration:none; }
-  .dlg .act { display:flex; justify-content:flex-end; padding:6px 22px 16px; }
-  .dlg .act button { border:1px solid var(--blue); color:var(--blue); background:#fff; border-radius:8px; padding:5px 14px; cursor:pointer; font-weight:600; }
-  pre.json { margin:0; padding:12px 16px; font:12px/1.45 Consolas,monospace; max-height:560px; overflow:auto; white-space:pre-wrap; }
-  fieldset { min-width:0; }
-  .ihd .ttl { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dlg .sec .ln { color:#777; font-size:13px; white-space:pre-line; overflow-wrap:anywhere; }
+  .dlg .sec .ln a { color:var(--le); text-decoration:none; }
+  .dlg .act { display:flex; justify-content:flex-end; padding:4px 20px 16px; }
+  .dlg .act button { border:1px solid var(--le); color:var(--le); background:#fff; border-radius:8px; padding:4px 14px; cursor:pointer; font-weight:600; }
+  pre.json { flex:1; min-height:0; margin:0; padding:12px; font:12px/1.45 Consolas,monospace; overflow:auto; white-space:pre-wrap; }
 </style>
 </head>
 <body>
-<header class="top">
-  <span class="crumbs">Администрирование / Системные настройки /</span>
-  <h1>Футер: Контакты и О банке</h1>
-</header>
-<div class="note"><b>Макет для согласования (CRYPTOIBIV-2541).</b> Слева — форма в админке, справа — что увидит клиент LE. Изменения сразу видны справа и никуда не сохраняются.<br>
-  <b>Настраивается:</b> строки внутри блоков — добавить, изменить, удалить, переставить, перевести. <b>Не настраивается:</b> сами окна и блоки, их названия и иконки.
-  Пустой блок клиенту не показывается. Для PI данные будут свои, их состав определим позже. Картинки и оформление окон справа условные.</div>
+<div class="note"><b>Макет для согласования (CRYPTOIBIV-2541).</b> Слева — окно «Редактирование настройки» в админке, справа — что увидит клиент LE. Правки сразу видны справа и никуда не сохраняются.
+  <b>Настраиваются</b> строки внутри блоков, <b>не настраиваются</b> сами окна и блоки, их названия и иконки. Пустой блок клиенту не показывается. Для PI состав данных определим позже. Оформление условное.
+  <div class="bar">
+    <span>Размер окна: <span class="seg" id="szSeg"><button data-v="small">Как сейчас</button><button data-v="big" class="active">Увеличенное (предложение)</button></span></span>
+    <button class="lnk" id="resetBtn">Вернуть исходные данные</button>
+  </div>
+</div>
 <main>
-  <section class="card">
-    <div class="hd"><b>Настройка</b></div>
-    <div class="bd">
-      <div class="meta">
-        <div>Код</div><div><code>system.ui.footer</code></div>
-        <div>Группа / категория</div><div>SYSTEM / COMMON</div>
-        <div>Доступ без авторизации</div><div>да</div>
+  <section class="admin">
+    <div class="top"><span>Администрирование</span><span class="on">Системные настройки</span></div>
+    <h2>Системные настройки</h2>
+    <table>
+      <tr><th>Код</th><th>Наименование</th><th>Группа</th><th>Категория</th><th></th></tr>
+      <tr><td>system.ui.footer</td><td>Футер: Контакты и О банке</td><td>System</td><td>Common</td><td><button class="lnk" id="editBtn">✎ Изменить</button></td></tr>
+    </table>
+    <div class="mask" id="mask">
+      <div class="modal big" id="modal" role="dialog" aria-label="Редактирование настройки">
+        <div class="mh"><span>Редактирование настройки</span><button id="closeBtn" title="Закрыть">✕</button></div>
+        <div class="mb" id="modalBody">
+          <div class="field"><label class="fl">Код</label><input type="text" disabled value="system.ui.footer"></div>
+          <div class="field"><label class="fl">Наименование</label><input type="text" disabled value="Футер: Контакты и О банке"></div>
+          <div class="field"><label class="fl">Группа</label><input type="text" disabled value="System"></div>
+          <div class="field"><label class="fl">Категория</label><input type="text" disabled value="Common"></div>
+          <div class="field"><label class="fl">Комментарий</label><textarea disabled rows="2"></textarea></div>
+          <div id="formTab"></div>
+        </div>
+        <div class="mf"><button class="btn" id="saveBtn">Сохранить</button></div>
       </div>
     </div>
-    <div class="tabs"><button class="active" data-tab="form">Форма</button><button data-tab="json">JSON (data)</button></div>
-    <div id="formTab" class="bd"></div>
-    <pre id="jsonTab" class="json" hidden></pre>
-    <div class="footerbar" style="border-top:1px solid #f0f0f0">
-      <span id="status" class="status"></span>
-      <span><button class="btn" id="resetBtn">Отменить изменения</button> <button class="btn primary" id="saveBtn">Сохранить</button></span>
-    </div>
+    <div class="toast" id="toast" hidden></div>
   </section>
 
-  <section class="card" style="position:sticky; top:16px">
-    <div class="hd"><b>Предпросмотр LE</b></div>
-    <div class="pv-ctrl">
-      Язык <span class="seg" id="lnSeg"></span>
-      <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="esToggle">добавить локаль es (имитация)</label>
-      <label>По умолчанию <select id="defSel" style="width:auto"></select></label>
+  <section class="side">
+    <div class="tabs"><button class="active" data-tab="pvTab">Предпросмотр LE</button><button data-tab="jsonTab">Данные (JSON)</button></div>
+    <div class="pv" id="pvTab">
+      <div class="pv-ctrl">
+        Язык <span class="seg" id="lnSeg"></span>
+        <label><input type="checkbox" id="esToggle"> добавить испанский</label>
+        <label>По умолчанию <select id="defSel"></select></label>
+      </div>
+      <div class="screen" id="screen"></div>
     </div>
-    <div class="screen" id="screen"></div>
+    <pre id="jsonTab" class="json" hidden></pre>
   </section>
 </main>
 
@@ -133,7 +152,7 @@ const SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "titl
 const INITIAL = {"defaultLocale": "ru", "le": {"contacts": {"main": [], "techSupport": [{"type": "phone", "label": {"ru": "Короткий номер МТС, Life, A1", "en": "Short number for MTS, Life, A1"}, "value": "477"}, {"type": "phone", "label": {"ru": "МТС", "en": "MTS"}, "value": "+375 (33) 333-84-94"}, {"type": "phone", "label": {"ru": "Life", "en": "Life"}, "value": "+375 (25) 333-84-94"}, {"type": "phone", "label": {"ru": "A1", "en": "A1"}, "value": "+375 (29) 333-84-94"}, {"type": "email", "label": {"ru": "Почта", "en": "Mail"}, "value": "support@wcb.by"}, {"type": "text", "label": {"ru": "Режим работы", "en": "Working hours"}, "text": {"ru": "Круглосуточно", "en": "24/7"}}], "cardSupport": []}, "bankInfo": {"main": [{"type": "text", "label": {"ru": "Юридический адрес", "en": "Legal address"}, "text": {"ru": "220030, Минск, Республика Беларусь, ул. Свердлова, д.11, пом.327а, каб.1", "en": "220030, Minsk, Republic of Belarus, Sverdlova st. 11, premises 327a, office 1"}}], "requisites": [{"type": "text", "label": {"ru": "Название компании", "en": "Company name"}, "text": {"ru": "ЗАО Уайт Бэнк"}}, {"type": "text", "label": {"ru": "УНП", "en": "TIN"}, "text": {"ru": "150801444"}}, {"type": "text", "label": {"ru": "SWIFT-код", "en": "SWIFT Code"}, "text": {"ru": "WHBKBY25"}}]}}, "pi": {}};
 let data = JSON.parse(JSON.stringify(INITIAL));
 const collapsed = new Set();      // пути свёрнутых карточек
-let lang = 'ru', openDialog = 'contacts', touched = false;
+let lang = 'ru', openDialog = 'contacts';
 // имитация ответа svc-common-localization available-locale/find
 let LOCALES = [{ code:'ru', name:'Русский', isDefault:true }, { code:'en', name:'English', isDefault:false }]; // как на dev
 const defLocale = () => (LOCALES.find(l => l.isDefault) || LOCALES[0]).code;
@@ -286,7 +305,7 @@ function renderList(s, path, title) {
     const move = d => { const a = get(path); [a[i], a[i+d]] = [a[i+d], a[i]]; collapsed.clear(); rerender(); };
     const up = h('button', { class:'ib', title:'Вверх', onclick: stop(() => move(-1)) }, '↑'); if (i === 0) up.disabled = true;
     const dn = h('button', { class:'ib', title:'Вниз', onclick: stop(() => move(1)) }, '↓'); if (i === arr.length - 1) dn.disabled = true;
-    const del = h('button', { class:'ib del', title:'Удалить', onclick: stop(() => { if (confirm('Удалить элемент?')) { get(path).splice(i, 1); collapsed.clear(); rerender(); } }) }, '✕');
+    const del = h('button', { class:'ib del', title:'Удалить', onclick: stop(() => { if (confirm('Удалить элемент?')) { get(path).splice(i, 1); collapsed.clear(); rerender(); } }) }, '🗑');
     const card = h('div', { class:'item' + (collapsed.has(pk) ? ' collapsed' : '') },
       h('div', { class:'ihd', onclick: () => { collapsed.has(pk) ? collapsed.delete(pk) : collapsed.add(pk); rerender(); } },
         h('span', { class:'num' }, collapsed.has(pk) ? '▸' : '▾'),
@@ -304,7 +323,7 @@ function renderPreview() {
   const scr = document.getElementById('screen');
   scr.innerHTML = '';
   scr.append(h('div', { class:'page' }, h('div', { class:'login' }, h('b', {}, 'Добро пожаловать'), h('div', { class:'inp' }), h('div', { class:'inp' }), h('div', { class:'bt' }))),
-    h('div', { class:'foot le' }, Object.keys(UI).map(k => h('a', { onclick: () => { openDialog = k; renderPreview(); } }, txt(UI[k].link)))));
+    h('div', { class:'foot' }, Object.keys(UI).map(k => h('a', { onclick: () => { openDialog = k; renderPreview(); } }, txt(UI[k].link)))));
   if (openDialog) scr.append(renderDialog(openDialog));
 }
 function renderLine(it) {
@@ -359,29 +378,32 @@ function clean(o) { // убрать поля, скрытые по x-ui-visibleIf
 function refresh() {
   renderPreview();
   document.getElementById('jsonTab').textContent = JSON.stringify(clean(data), null, 2);
-  const st = document.getElementById('status');
-  if (!touched) { st.textContent = ''; return; }
-  const errs = collectErrors();
-  st.className = 'status ' + (errs.length ? 'bad' : 'ok');
-  st.textContent = errs.length ? 'Не сохранено. ' + errs.slice(0, 3).join('; ') + (errs.length > 3 ? ` и ещё ${errs.length - 3}` : '') : 'Сохранено (в макете — только проверка)';
 }
 function rerender() {
   const f = document.getElementById('formTab');
-  const y = window.scrollY;
+  const mb = document.getElementById('modalBody'), y = mb.scrollTop;
   f.innerHTML = '';
   f.append(...renderProps(SCHEMA, [], data).filter(Boolean));
-  window.scrollTo(0, y);
+  mb.scrollTop = y;
   refresh();
 }
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
-  document.getElementById('formTab').hidden = b.dataset.tab !== 'form';
-  document.getElementById('jsonTab').hidden = b.dataset.tab !== 'json';
+  document.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('active', x === b); document.getElementById(x.dataset.tab).hidden = x !== b; });
 });
-const seg = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
-  document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('active', x === b)); fn(b.dataset.v); openDialog = null; renderPreview(); });
-
+document.querySelectorAll('#szSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#szSeg button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('modal').className = 'modal ' + b.dataset.v;
+});
+const showEdit = v => { document.getElementById('mask').hidden = !v; };
+document.getElementById('closeBtn').onclick = () => showEdit(false);
+document.getElementById('editBtn').onclick = () => showEdit(true);
+let toastTimer;
+function toast(text, bad) {
+  const el = document.getElementById('toast');
+  el.textContent = text; el.className = 'toast' + (bad ? ' bad' : ''); el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, bad ? 8000 : 3000);
+}
 function renderLangSeg() {
   const ds = document.getElementById('defSel'); ds.innerHTML = '';
   LOCALES.forEach(l => { const o = h('option', { value:l.code }, l.code); if (l.isDefault) o.selected = true; ds.append(o); });
@@ -395,8 +417,12 @@ document.getElementById('esToggle').onchange = e => {
   LOCALES = e.target.checked ? [...LOCALES, { code:'es', name:'Español', isDefault:false }] : LOCALES.filter(l => l.code !== 'es');
   renderLangSeg(); rerender();
 };
-document.getElementById('saveBtn').onclick = () => { touched = true; refresh(); };
-document.getElementById('resetBtn').onclick = () => { data = JSON.parse(JSON.stringify(INITIAL)); touched = false; collapsed.clear(); initCollapse(); rerender(); };
+document.getElementById('saveBtn').onclick = () => {
+  const errs = collectErrors();
+  if (errs.length) toast('Настройка не сохранена:\n' + errs.map(e => '• ' + e).join('\n'), true);
+  else { toast('Изменения успешно сохранены'); showEdit(false); }
+};
+document.getElementById('resetBtn').onclick = () => { data = JSON.parse(JSON.stringify(INITIAL)); collapsed.clear(); initCollapse(); rerender(); };
 function initCollapse() { for (const k of Object.keys(UI)) for (const b of Object.keys(UI[k].blocks)) (data.le[k][b] || []).forEach((_, i) => collapsed.add(`le.${k}.${b}.${i}`)); }
 initCollapse();
 const m = location.hash.match(/open=(\w+)(?:&ln=(\w+))?/);
